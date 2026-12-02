@@ -57,6 +57,8 @@ export function createRenderer(canvas) {
     ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(-10, -10); ctx.lineTo(-6, 0); ctx.lineTo(-10, 10); ctx.closePath(); ctx.fill();
     ctx.shadowBlur = 0; ctx.fillStyle = '#ecfff5'; ctx.fillRect(-3, -3, 6, 6);
     if (game.carrying) { ctx.fillStyle = '#ffd391'; ctx.fillRect(-13, -5, 5, 10); } ctx.restore();
-    ctx.font = '9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#d8f4e6'; ctx.fillText('YOU', p.x, p.y + 27);
+    // The label sits under the rider unless that would push it off the bottom of the map.
+    const labelY = p.y + 27 <= WORLD.height ? p.y + 27 : p.y - 20;
+    ctx.font = '9px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#d8f4e6'; ctx.fillText('YOU', p.x, labelY);
   };
 }

@@ -106,6 +106,60 @@ test('best score storage tolerates missing, corrupt, private, and older records'
   assert.equal(readBest(null), 0);
 });
 
+test('identical seeds, inputs, and step counts reproduce the whole shift state', () => {
+  const inputs = index => index < 60 ? { right: 1 } : index < 120 ? { right: 1, boost: true } : index < 150 ? {} : { left: 1, up: 1 };
+  const play = (seed, steps) => { const game = createGame(seed); startGame(game); for (let i = 0; i < steps; i++) step(game, inputs(i)); return game; };
+  const first = play(7107, 180);
+  assert.deepEqual(play(7107, 180), first);
+
+  const left = createGame(7107);
+  const right = createGame(7107);
+  startGame(left); startGame(right);
+  for (let i = 0; i < 180; i++) { step(left, inputs(i)); step(right, inputs(i)); }
+  assert.deepEqual(left, first, 'interleaving two shifts must not leak state between them');
+  assert.deepEqual(right, first);
+
+  // 1 s right at 175 px/s, 1 s boosted at 285 px/s, 0.5 s idle, 0.5 s diagonal up-left.
+  assert.ok(Math.abs(first.player.x - (100 + 175 + 285 - 87.5 / Math.SQRT2)) < 1e-6);
+  assert.ok(Math.abs(first.energy - 85) < 1e-6);
+  assert.ok(Math.abs(first.remaining - 147) < 1e-6);
+  assert.notDeepEqual(play(7107, 181), first, 'one more step must change the state');
+  assert.notDeepEqual(play(7108, 180).traffic, first.traffic, 'another seed must change the traffic');
+});
+
+test('a finished shift keeps its score and state through later steps and actions', () => {
+  const won = createGame();
+  startGame(won);
+  Object.assign(won, { delivered: 2, carrying: true, integrity: 2 });
+  won.player = { ...CONTRACTS[2].drop, angle: 0 };
+  assert.equal(interact(won), true);
+  assert.equal(won.score, 500 + 150 * 2 + 3 * 150);
+
+  const lost = createGame();
+  startGame(lost);
+  lost.player = { ...CONTRACTS[0].pickup, angle: 0 };
+  interact(lost);
+  lost.player = { ...CONTRACTS[0].drop, angle: 0 };
+  interact(lost);
+  lost.integrity = 1;
+  for (const car of lost.traffic) Object.assign(car, { x: -500, y: -500, speed: 0 });
+  Object.assign(lost.traffic[0], { x: lost.player.x, y: lost.player.y, horizontal: true });
+  step(lost, {}, .05);
+  assert.equal(lost.phase, 'lost');
+  assert.equal(lost.score, 800);
+
+  for (const game of [won, lost]) {
+    const final = structuredClone(game);
+    game.player = { ...CONTRACTS[1].pickup, angle: 0 };
+    final.player = { ...game.player };
+    assert.equal(interact(game), false, 'no pickup or delivery after the shift ends');
+    for (let i = 0; i < 600; i++) step(game, { right: 1, boost: true }, .05);
+    togglePause(game);
+    startGame(game);
+    assert.deepEqual(game, final);
+  }
+});
+
 test('a restarted shift starts clean, whatever the previous shift left behind', () => {
   const untouched = structuredClone(createGame());
   const contracts = structuredClone(CONTRACTS);
