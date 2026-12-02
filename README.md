@@ -12,6 +12,8 @@ npm run dev
 
 Open the local address printed by the server (by default `http://localhost:4173`). Press **Start night shift** to begin.
 
+The dev server serves the repository folder, so it only listens on this machine and never serves hidden files such as `.git/` or `.env`. To try the touch controls on a phone on the same network, run `HOST=0.0.0.0 npm run dev` and open the computer's network address on port 4173.
+
 - **WASD** or **arrow keys** — ride
 - **Shift** — boost (charge refills while not boosting)
 - **E**, **Space**, or the nearby action button — pick up or deliver
