@@ -30,7 +30,7 @@ npm run preview
 
 `npm run build` copies the complete static game into `dist/`; `npm run preview` serves that directory. The game can be hosted as static files and makes no requests beyond the host. There is no service worker, so a browser must be able to load the files from its local server or host before play.
 
-The rules and seeded traffic are implemented in `src/model.js`. `tests/model.test.mjs` covers objective progression, time and pause behavior, collisions, terminal states, deterministic setup, and best-score storage failures.
+The rules and seeded traffic are implemented in `src/model.js`. `tests/model.test.mjs` covers objective progression, time and pause behavior, collisions, terminal states, deterministic setup, and best-score storage failures. `tests/controls.test.mjs` runs `src/main.js` against a small in-test browser stand-in and checks that leaving the window or tab releases held keys and touch controls and pauses the shift.
 
 ## Project notes
 
