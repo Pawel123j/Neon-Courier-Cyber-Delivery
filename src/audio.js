@@ -5,8 +5,7 @@ export class Synth {
     if (this.enabled) {
       const AudioContext = window.AudioContext || window.webkitAudioContext;
       if (!AudioContext) { this.enabled = false; return false; }
-      this.context ||= new AudioContext();
-      try { await this.context.resume(); } catch { this.enabled = false; }
+      try { this.context ||= new AudioContext(); await this.context.resume(); } catch { this.enabled = false; }
       if (this.enabled) this.play('pickup');
     }
     return this.enabled;
