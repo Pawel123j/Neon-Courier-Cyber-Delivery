@@ -105,3 +105,30 @@ test('best score storage tolerates missing, corrupt, private, and older records'
   assert.equal(saveBest({ getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } }, 95), 95);
   assert.equal(readBest(null), 0);
 });
+
+test('a restarted shift starts clean, whatever the previous shift left behind', () => {
+  const untouched = structuredClone(createGame());
+  const contracts = structuredClone(CONTRACTS);
+
+  const played = createGame();
+  startGame(played);
+  for (let i = 0; i < 90; i++) step(played, { right: 1, boost: true });
+  played.player.x = CONTRACTS[0].pickup.x; played.player.y = CONTRACTS[0].pickup.y;
+  interact(played);
+  played.player.x = CONTRACTS[0].drop.x; played.player.y = CONTRACTS[0].drop.y;
+  interact(played);
+  played.integrity = 1;
+  Object.assign(played.traffic[0], { x: played.player.x, y: played.player.y, horizontal: true, speed: 0 });
+  step(played, {}, .05);
+  assert.equal(played.phase, 'lost');
+
+  const restarted = createGame();
+  assert.deepEqual(restarted, untouched);
+  assert.deepEqual(CONTRACTS, contracts, 'a shift must not rewrite the contract list');
+  assert.deepEqual(
+    { phase: restarted.phase, remaining: restarted.remaining, score: restarted.score, delivered: restarted.delivered, carrying: restarted.carrying, integrity: restarted.integrity, energy: restarted.energy, collisions: restarted.collisions, events: restarted.events, player: restarted.player },
+    { phase: 'ready', remaining: 150, score: 0, delivered: 0, carrying: false, integrity: 4, energy: 100, collisions: 0, events: [], player: { x: 100, y: 500, angle: 0 } },
+  );
+  startGame(restarted);
+  assert.equal(restarted.phase, 'playing');
+});
