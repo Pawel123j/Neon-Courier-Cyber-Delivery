@@ -105,3 +105,36 @@ test('best score storage tolerates missing, corrupt, private, and older records'
   assert.equal(saveBest({ getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); } }, 95), 95);
   assert.equal(readBest(null), 0);
 });
+
+test('a finished shift keeps its score and state through later steps and actions', () => {
+  const won = createGame();
+  startGame(won);
+  Object.assign(won, { delivered: 2, carrying: true, integrity: 2 });
+  won.player = { ...CONTRACTS[2].drop, angle: 0 };
+  assert.equal(interact(won), true);
+  assert.equal(won.score, 500 + 150 * 2 + 3 * 150);
+
+  const lost = createGame();
+  startGame(lost);
+  lost.player = { ...CONTRACTS[0].pickup, angle: 0 };
+  interact(lost);
+  lost.player = { ...CONTRACTS[0].drop, angle: 0 };
+  interact(lost);
+  lost.integrity = 1;
+  for (const car of lost.traffic) Object.assign(car, { x: -500, y: -500, speed: 0 });
+  Object.assign(lost.traffic[0], { x: lost.player.x, y: lost.player.y, horizontal: true });
+  step(lost, {}, .05);
+  assert.equal(lost.phase, 'lost');
+  assert.equal(lost.score, 800);
+
+  for (const game of [won, lost]) {
+    const final = structuredClone(game);
+    game.player = { ...CONTRACTS[1].pickup, angle: 0 };
+    final.player = { ...game.player };
+    assert.equal(interact(game), false, 'no pickup or delivery after the shift ends');
+    for (let i = 0; i < 600; i++) step(game, { right: 1, boost: true }, .05);
+    togglePause(game);
+    startGame(game);
+    assert.deepEqual(game, final);
+  }
+});
