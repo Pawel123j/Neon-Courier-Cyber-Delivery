@@ -12,6 +12,8 @@ npm run dev
 
 Open the local address printed by the server (by default `http://localhost:4173`). Press **Start night shift** to begin.
 
+The dev server serves the repository folder, so it only listens on this machine and never serves hidden files such as `.git/` or `.env`. To try the touch controls on a phone on the same network, run `HOST=0.0.0.0 npm run dev` and open the computer's network address on port 4173.
+
 - **WASD** or **arrow keys** — ride
 - **Shift** — boost (charge refills while not boosting)
 - **E**, **Space**, or the nearby action button — pick up or deliver
@@ -30,7 +32,7 @@ npm run preview
 
 `npm run build` copies the complete static game into `dist/`; `npm run preview` serves that directory. The game can be hosted as static files and makes no requests beyond the host. There is no service worker, so a browser must be able to load the files from its local server or host before play.
 
-The rules and seeded traffic are implemented in `src/model.js`. `tests/model.test.mjs` covers objective progression, time and pause behavior, collisions, terminal states, deterministic setup, and best-score storage failures. `tests/controls.test.mjs` runs `src/main.js` against a small in-test browser stand-in and checks that leaving the window or tab releases held keys and touch controls and pauses the shift.
+The rules and seeded traffic are implemented in `src/model.js`. `tests/model.test.mjs` covers objective progression, time and pause behavior, collisions, terminal states (a finished shift keeps its final score), deterministic setup and replay (same seed, inputs, and step count give the same state), clean restarts, and best-score storage failures. `tests/controls.test.mjs` runs `src/main.js` against a small in-test browser stand-in and checks that leaving the window or tab releases held keys and touch controls and pauses the shift.
 
 ## Project notes
 
