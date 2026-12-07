@@ -4,7 +4,11 @@ An offline-friendly, keyboard and touch arcade game about making three deliverie
 
 ## Play
 
-Requires Node.js 20 or newer.
+**Play in the browser:** https://pawel123j.github.io/Neon-Courier-Cyber-Delivery/
+
+The site is published by `.github/workflows/pages.yml` on every push to `main` (GitHub Pages source: GitHub Actions). Pull requests run the same build without publishing.
+
+To run it locally instead: requires Node.js 20 or newer.
 
 ```sh
 npm run dev
@@ -32,7 +36,7 @@ npm run preview
 
 `npm run build` copies the complete static game into `dist/`; `npm run preview` serves that directory. The game can be hosted as static files and makes no requests beyond the host. There is no service worker, so a browser must be able to load the files from its local server or host before play.
 
-The rules and seeded traffic are implemented in `src/model.js`. `tests/model.test.mjs` covers objective progression, time and pause behavior, collisions, terminal states (a finished shift keeps its final score), deterministic setup and replay (same seed, inputs, and step count give the same state), clean restarts, and best-score storage failures. `tests/controls.test.mjs` runs `src/main.js` against a small in-test browser stand-in and checks that leaving the window or tab releases held keys and touch controls and pauses the shift. `tests/render.test.mjs` and `tests/render-determinism.test.mjs` check that the rider label stays on the map and that a game state always draws the same frame. `tests/audio.test.mjs` covers opt-in sound and its failure paths, `tests/layout.test.mjs` keeps the touch controls directly under the map, and `tests/serve.test.mjs` checks that the dev server stays on this machine and never serves hidden files.
+The rules and seeded traffic are implemented in `src/model.js`. `tests/model.test.mjs` covers objective progression, time and pause behavior, collisions, terminal states (a finished shift keeps its final score), deterministic setup and replay (same seed, inputs, and step count give the same state), clean restarts, and best-score storage failures. `tests/controls.test.mjs` runs `src/main.js` against a small in-test browser stand-in and checks that leaving the window or tab releases held keys and touch controls and pauses the shift. `tests/render.test.mjs` and `tests/render-determinism.test.mjs` check that the rider label stays on the map and that a game state always draws the same frame. `tests/audio.test.mjs` covers opt-in sound and its failure paths, `tests/layout.test.mjs` keeps the touch controls directly under the map, and `tests/serve.test.mjs` checks that the dev server stays on this machine and never serves hidden files, and `tests/pages.test.mjs` builds `dist/` and serves it only under `/Neon-Courier-Cyber-Delivery/`, as GitHub Pages does, to check that the page, styles, icon and every game module load from that path.
 
 ## Project notes
 
